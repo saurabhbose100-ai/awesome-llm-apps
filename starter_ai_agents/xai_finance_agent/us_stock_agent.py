@@ -7,7 +7,8 @@ import streamlit as st
 from dotenv import load_dotenv
 
 env_path = Path(__file__).parent.parent.parent / ".env"
-load_dotenv(dotenv_path=env_path, override=True)
+if env_path.exists():
+    load_dotenv(dotenv_path=env_path, override=True)
 
 for key in ["GROQ_API_KEY", "ANTHROPIC_API_KEY"]:
     val = os.getenv(key)
@@ -419,6 +420,9 @@ st.divider()
 # ── Agent team ────────────────────────────────────────────────────────────────
 @st.cache_resource
 def load_team():
+    if not os.environ.get("GROQ_API_KEY"):
+        return None
+
     stock_analyst = Agent(
         name="US Stock Analyst",
         role="Research US-listed stocks, provide market analysis and buy/hold/sell recommendations",
@@ -480,6 +484,14 @@ def load_team():
 
 team = load_team()
 
+if team is None:
+    st.warning(
+        "⚠️ **GROQ_API_KEY is not set.** "
+        "The AI assistant is disabled. "
+        "Please add your `GROQ_API_KEY` as an environment variable and restart the app.",
+        icon="🔑",
+    )
+
 
 # ── Chat ──────────────────────────────────────────────────────────────────────
 if "messages" not in st.session_state:
@@ -506,7 +518,9 @@ def build_prompt(user_prompt):
     return "\n".join(lines)
 
 
-if prompt := st.chat_input("Ask about stocks or your portfolio..."):
+if team is None:
+    st.chat_input("Ask about stocks or your portfolio...", disabled=True)
+elif prompt := st.chat_input("Ask about stocks or your portfolio..."):
     st.session_state.messages.append({"role": "user", "content": prompt})
     with st.chat_message("user"):
         st.markdown(prompt)
