@@ -1,3 +1,13 @@
 agno>=2.2.10
+anthropic
 duckduckgo-search
+ddgs
 yfinance
+streamlit
+fastapi
+uvicorn
+sqlalchemy
+groq
+plotly
+pandas
+python-dotenv
